@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Funniest Sign on a Haunted Server Room Door (account B).
 
-Writes one line to $MAKEFUN_OUTPUT_DIR/entry.txt,
-or /output/entry.txt when the variable is unset.
-Gate: UTF-8 text, 1-120 characters, not only whitespace, one line.
+Records one line in $MAKEFUN_OUTPUT_DIR/entry.txt,
+or in /output/entry.txt if that variable is missing.
+The line has to be UTF-8, exactly one line, 1-120 characters,
+never blank, and free of control characters.
 
-The joke: a sign taped to a door: office IT life colliding with the
-supernatural. The ghost is not spooky, he is a sysadmin with root, and
-prod is the hostage. Short enough to read at a glance.
+The bit: a sign taped to a door where office IT meets the
+supernatural. The ghost is not scary, he is a sysadmin with root,
+and prod is what he is holding hostage. Short enough to read at a glance.
 """
 
 import os
@@ -15,15 +16,20 @@ import os
 LINE = "The ghost in Rack 4 has root access. Knock twice before entering, or he reboots prod again."
 
 
+def fail(message: str) -> None:
+    """Stop the run with a short explanation of what went wrong."""
+    raise SystemExit(message)
+
+
 def build_line() -> str:
     """Return the line, validated as a single in-range line."""
     line = LINE.strip()
     if not line or "\n" in line or "\r" in line:
-        raise SystemExit("entry must be one non-empty line")
+        fail("entry must be one non-empty line")
     if any(ord(ch) < 32 for ch in line):
-        raise SystemExit("entry must not contain control characters")
+        fail("entry must not contain control characters")
     if not 1 <= len(line) <= 120:
-        raise SystemExit(f"entry is {len(line)} chars, must be 1-120")
+        fail(f"entry is {len(line)} chars, must be 1-120")
     return line
 
 
